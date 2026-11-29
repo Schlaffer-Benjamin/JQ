@@ -658,5 +658,22 @@ public interface Query<T> extends Iterable<T> {
         };
     }
 
+
+    default T elementAt(int index) {
+        if (index < 0) {
+            throw new IndexOutOfBoundsException("Index must be non-negative: " + index);
+        }
+        Iterator<T> it = iterator();
+        int current = 0;
+        while (it.hasNext()) {
+            T item = it.next();
+            if (current == index) {
+                return item;
+            }
+            current++;
+        }
+        throw new IndexOutOfBoundsException("Index out of range: " + index);
+    }
+
 }
 
