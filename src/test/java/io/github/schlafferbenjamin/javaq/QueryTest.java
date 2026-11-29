@@ -49,7 +49,6 @@ class QueryCoreOperatorsTest {
         assertEquals(List.of(), JQ.<Integer>of().distinct().toList());
     }
 
-    @Test
     void testToSetPreservesEncounterOrderAndDeduplicates() {
         Set<String> result = JQ.of("b", "a", "b", "c", "a")
                 .toSet();

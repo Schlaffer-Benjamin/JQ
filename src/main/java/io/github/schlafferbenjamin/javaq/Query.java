@@ -463,9 +463,12 @@ public interface Query<T> extends Iterable<T> {
     }
 
 
-    /**
-     * Counts the elements inside a sequence
-     * @return The size of the given sequence
+/**
+     * Counts the total number of elements in this query.
+     *
+     * <p>This is a terminal operation that consumes the entire sequence.</p>
+     *
+     * @return the number of elements in this query
      */
     default int count() {
         int count = 0;
@@ -478,8 +481,13 @@ public interface Query<T> extends Iterable<T> {
     }
 
     /**
+     * Returns distinct elements from this query by using default equality ({@link Object#equals})
+     * and hash codes ({@link Object#hashCode}).
      *
-     * @return Gives back the sequence without any duplicates
+     * <p>Evaluation is lazy: elements are tracked in a {@link HashSet} as the resulting query is
+     * iterated, preserving first-seen encounter order.</p>
+     *
+     * @return a new lazy {@code Query} containing distinct elements in encounter order
      */
     default Query<T> distinct() {
         return () -> new AbstractIterator<>() {
@@ -499,10 +507,13 @@ public interface Query<T> extends Iterable<T> {
         };
     }
 
-
     /**
-     * Creates a set from the sequence it is called on
-     * @return A set made from the given sequence
+     * Materializes all distinct elements of this query into a new {@link Set}.
+     *
+     * <p>Uses a {@link LinkedHashSet} so iteration order of the returned set matches the
+     * first-seen encounter order in this query.</p>
+     *
+     * @return a {@link Set} containing all unique elements produced by iterating this query
      */
     default Set<T> toSet() {
         Set<T> result = new LinkedHashSet<>();
@@ -512,8 +523,17 @@ public interface Query<T> extends Iterable<T> {
         return result;
     }
 
-
-    
+    /**
+     * Determines whether no elements of this query satisfy {@code predicate}.
+     *
+     * <p>Evaluation stops as soon as a matching element is found. If this query is empty,
+     * returns {@code true}.</p>
+     *
+     * @param predicate the condition to test each element against
+     * @return {@code true} if no element matches {@code predicate} or the query is empty;
+     *         {@code false} if any element matches
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
     default boolean none(Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate");
         for (T item : this) {
@@ -523,11 +543,23 @@ public interface Query<T> extends Iterable<T> {
         return true;
     }
 
+    /**
+     * Determines whether this query contains no elements.
+     *
+     * @return {@code true} if this query is empty; {@code false} if it contains at least one element
+     */
     default boolean none() {
         return !iterator().hasNext();
     }
 
-
+    /**
+     * Returns the only element of this query, and throws an exception if there is not exactly
+     * one element in the sequence.
+     *
+     * @return the single element in this query
+     * @throws NoSuchElementException if this query contains no elements
+     * @throws IllegalStateException  if this query contains more than one element
+     */
     default T single() {
         Iterator<T> iterator = iterator();
         if (!iterator.hasNext()) throw new NoSuchElementException("Sequence contains no elements");
@@ -538,7 +570,16 @@ public interface Query<T> extends Iterable<T> {
         return singleItem;
     }
 
-
+    /**
+     * Returns the only element of this query that satisfies {@code predicate}, and throws an
+     * exception if more than one such element exists or if no element matches.
+     *
+     * @param predicate the condition to match against elements
+     * @return the single element matching {@code predicate}
+     * @throws NullPointerException   if {@code predicate} is {@code null}
+     * @throws NoSuchElementException if no element matches {@code predicate}
+     * @throws IllegalStateException  if more than one element matches {@code predicate}
+     */
     default T single(Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate");
         boolean found = false;
@@ -558,13 +599,23 @@ public interface Query<T> extends Iterable<T> {
         return match;
     }
 
-
+    /**
+     * Concatenates this query with {@code second}, yielding all elements of this query followed
+     * by all elements of {@code second}.
+     *
+     * <p>Evaluation is lazy: elements from {@code second} are consumed only after this query
+     * is exhausted.</p>
+     *
+     * @param second the sequence to append to this query
+     * @return a new lazy {@code Query} containing the concatenated elements of both sequences
+     * @throws NullPointerException if {@code second} is {@code null}
+     */
     default Query<T> concat(Iterable<? extends T> second) {
         Objects.requireNonNull(second, "second");
 
         return () -> new AbstractIterator<T>() {
             private final Iterator<T> firstIterator = iterator();
-            private final Iterator<? extends T> secondIterator = second.iterator(); 
+            private final Iterator<? extends T> secondIterator = second.iterator();
 
             @Override
             protected T computeNext() {
@@ -576,6 +627,16 @@ public interface Query<T> extends Iterable<T> {
         };
     }
 
+    /**
+     * Returns the only element of this query wrapped in an {@link Optional}, or
+     * {@link Optional#empty()} if the query contains no elements.
+     *
+     * <p>Uses {@link Optional#ofNullable(Object)} so a {@code null} single element produces an
+     * empty {@code Optional} rather than throwing {@link NullPointerException}.</p>
+     *
+     * @return an {@link Optional} describing the single element, or {@link Optional#empty()} if empty
+     * @throws IllegalStateException if this query contains more than one element
+     */
     default Optional<T> singleOrDefault() {
         try {
             return Optional.ofNullable(single());
@@ -584,15 +645,36 @@ public interface Query<T> extends Iterable<T> {
         }
     }
 
-    default Optional<T> singleOrDefault(Predicate <? super T> predicate) {
+    /**
+     * Returns the only element of this query that satisfies {@code predicate} wrapped in an
+     * {@link Optional}, or {@link Optional#empty()} if no element matches.
+     *
+     * <p>Uses {@link Optional#ofNullable(Object)} so a {@code null} matching element produces an
+     * empty {@code Optional} rather than throwing {@link NullPointerException}.</p>
+     *
+     * @param predicate the condition to match against elements
+     * @return an {@link Optional} describing the single matching element, or {@link Optional#empty()}
+     *         if none match
+     * @throws NullPointerException  if {@code predicate} is {@code null}
+     * @throws IllegalStateException if more than one element matches {@code predicate}
+     */
+    default Optional<T> singleOrDefault(Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate");
         try {
             return Optional.ofNullable(single(predicate));
         } catch (NoSuchElementException e) {
             return Optional.empty();
-        } 
+        }
     }
 
+    /**
+     * Returns the only element of this query if present, or {@code defaultValue} if the query
+     * contains no elements.
+     *
+     * @param defaultValue the value to return when this query is empty; may be {@code null}
+     * @return the single element if present, otherwise {@code defaultValue}
+     * @throws IllegalStateException if this query contains more than one element
+     */
     default T singleOrDefault(T defaultValue) {
         try {
             return single();
@@ -601,26 +683,45 @@ public interface Query<T> extends Iterable<T> {
         }
     }
 
-    default T singleOrDefault(Predicate <? super T> predicate, T defaultValue) {
+    /**
+     * Returns the only element of this query that satisfies {@code predicate}, or
+     * {@code defaultValue} if no element matches.
+     *
+     * @param predicate    the condition to match against elements
+     * @param defaultValue the value to return when no element matches; may be {@code null}
+     * @return the single matching element if found, otherwise {@code defaultValue}
+     * @throws NullPointerException  if {@code predicate} is {@code null}
+     * @throws IllegalStateException if more than one element matches {@code predicate}
+     */
+    default T singleOrDefault(Predicate<? super T> predicate, T defaultValue) {
         Objects.requireNonNull(predicate, "predicate");
         try {
             return single(predicate);
         } catch (NoSuchElementException e) {
             return defaultValue;
         }
-    } 
+    }
 
-
-    default Query<T> skipWhile(Predicate <? super T> predicate) {
+    /**
+     * Bypasses leading elements in this query as long as {@code predicate} returns {@code true},
+     * and then yields all remaining elements.
+     *
+     * <p>Evaluation is lazy: once an element fails {@code predicate}, that element and all
+     * subsequent elements are yielded without further predicate checks.</p>
+     *
+     * @param predicate the condition tested against leading elements
+     * @return a new lazy {@code Query} starting at the first element that fails {@code predicate}
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    default Query<T> skipWhile(Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate");
         return () -> new AbstractIterator<T>() {
             private final Iterator<T> source = iterator();
             private boolean skipping = true;
 
-
             @Override
             protected T computeNext() {
-                while (source.hasNext()){
+                while (source.hasNext()) {
                     T item = source.next();
                     if (skipping) {
                         if (!predicate.test(item)) {
@@ -633,11 +734,21 @@ public interface Query<T> extends Iterable<T> {
                 }
                 return endOfData();
             }
-
         };
     }
 
-    default Query<T> takeWhile(Predicate <? super T> predicate){
+    /**
+     * Yields leading elements from this query as long as {@code predicate} returns {@code true},
+     * stopping as soon as an element fails the condition.
+     *
+     * <p>Evaluation is lazy and short-circuiting: no further elements are pulled from the source
+     * once {@code predicate} returns {@code false}.</p>
+     *
+     * @param predicate the condition tested against each element
+     * @return a new lazy {@code Query} containing the contiguous prefix of matching elements
+     * @throws NullPointerException if {@code predicate} is {@code null}
+     */
+    default Query<T> takeWhile(Predicate<? super T> predicate) {
         Objects.requireNonNull(predicate, "predicate");
 
         return () -> new AbstractIterator<T>() {
@@ -658,7 +769,16 @@ public interface Query<T> extends Iterable<T> {
         };
     }
 
-
+    /**
+     * Returns the element at the specified zero-based {@code index} in this query.
+     *
+     * <p>Short-circuits once the target index is reached.</p>
+     *
+     * @param index the zero-based index of the element to retrieve
+     * @return the element at {@code index}
+     * @throws IndexOutOfBoundsException if {@code index} is negative or greater than or equal to
+     *                                   the number of elements in this query
+     */
     default T elementAt(int index) {
         if (index < 0) {
             throw new IndexOutOfBoundsException("Index must be non-negative: " + index);
@@ -675,6 +795,17 @@ public interface Query<T> extends Iterable<T> {
         throw new IndexOutOfBoundsException("Index out of range: " + index);
     }
 
+    /**
+     * Returns the element at the specified zero-based {@code index} in this query, or
+     * {@code defaultValue} if {@code index} is out of range.
+     *
+     * <p>Short-circuits once the target index is reached.</p>
+     *
+     * @param index        the zero-based index of the element to retrieve
+     * @param defaultValue the value to return when {@code index} is negative or out of bounds;
+     *                     may be {@code null}
+     * @return the element at {@code index} if within bounds, otherwise {@code defaultValue}
+     */
     default T elementAtOrDefault(int index, T defaultValue) {
         if (index < 0) {
             return defaultValue;
@@ -690,5 +821,3 @@ public interface Query<T> extends Iterable<T> {
         }
         return defaultValue;
     }
-}
-
