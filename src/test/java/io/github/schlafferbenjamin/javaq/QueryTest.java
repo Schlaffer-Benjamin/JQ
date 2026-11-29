@@ -58,4 +58,19 @@ class QueryCoreOperatorsTest {
         assertEquals(List.of("b", "a", "c"), List.copyOf(result));
         assertTrue(JQ.of().toSet().isEmpty());
     }
+
+    @Test
+    void testFromOf() {
+        List<Integer> ints = List.of(1, 2, 3, 4);
+
+        int amount = JQ.fromof(ints, 4,2,3,4,2)
+        .where(x -> x > 3)
+        .orderBy(x -> x)
+        .distinct()
+        .count();
+
+        System.out.println(amount);
+
+        assertEquals(amount, 1);
+    }
 }
