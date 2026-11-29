@@ -609,5 +609,32 @@ public interface Query<T> extends Iterable<T> {
             return defaultValue;
         }
     } 
+
+
+    default Query<T> skipWhile(Predicate <? super T> predicate) {
+        Objects.requireNonNull(predicate, "predicate");
+        return () -> new AbstractIterator<T>() {
+            private final Iterator<T> source = iterator();
+            private boolean skipping = true;
+
+
+            @Override
+            protected T computeNext() {
+                while (source.hasNext()){
+                    T item = source.next();
+                    if (skipping) {
+                        if (!predicate.test(item)) {
+                            skipping = false;
+                            return item;
+                        }
+                    } else {
+                        return item;
+                    }
+                }
+                return endOfData();
+            }
+
+        };
+    }
 }
 
