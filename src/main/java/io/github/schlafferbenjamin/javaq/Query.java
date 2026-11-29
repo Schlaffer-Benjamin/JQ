@@ -636,5 +636,27 @@ public interface Query<T> extends Iterable<T> {
 
         };
     }
+
+    default Query<T> takeWhile(Predicate <? super T> predicate){
+        Objects.requireNonNull(predicate, "predicate");
+
+        return () -> new AbstractIterator<T>() {
+            private final Iterator<T> source = iterator();
+            private boolean done = false;
+
+            @Override
+            protected T computeNext() {
+                if (done || !source.hasNext()) return endOfData();
+
+                T item = source.next();
+                if (!predicate.test(item)) {
+                    done = true;
+                    return endOfData();
+                }
+                return item;
+            }
+        };
+    }
+
 }
 
