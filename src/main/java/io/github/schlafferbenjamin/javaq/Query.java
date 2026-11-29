@@ -576,6 +576,21 @@ public interface Query<T> extends Iterable<T> {
         };
     }
 
+    default Optional<T> singleOrDefault() {
+        try {
+            return Optional.ofNullable(single());
+        } catch (NoSuchElementException e) {
+            return Optional.empty();
+        }
+    }
 
+    default Optional<T> singleOrDefault(Predicate <? super T> predicate) {
+        Objects.requireNonNull(predicate, "predicate");
+        try {
+            return Optional.ofNullable(single(predicate));
+        } catch (NoSuchElementException e) {
+            return Optional.empty();
+        } 
+    }
 }
 
