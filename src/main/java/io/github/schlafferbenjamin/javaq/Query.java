@@ -690,6 +690,5 @@ public interface Query<T> extends Iterable<T> {
         }
         return defaultValue;
     }
-
 }
 
