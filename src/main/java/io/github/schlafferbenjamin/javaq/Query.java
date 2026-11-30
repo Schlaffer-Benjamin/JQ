@@ -225,7 +225,7 @@ public interface Query<T> extends Iterable<T> {
             Function<? super T, ? extends K> keySelector) {
         Objects.requireNonNull(keySelector, "keySelector");
         Comparator<T> comparator = Comparator.comparing(keySelector);
-        return () -> new SortedIterable<>(this, comparator).iterator();
+        return new OrderedQuery<>(this, comparator);
     }
 
     /**
@@ -239,7 +239,7 @@ public interface Query<T> extends Iterable<T> {
      */
     default Query<T> orderBy(Comparator<? super T> comparator) {
         Objects.requireNonNull(comparator, "comparator");
-        return () -> new SortedIterable<>(this, comparator).iterator();
+        return new OrderedQuery<>(this, comparator);
     }
 
     /**
@@ -257,7 +257,7 @@ public interface Query<T> extends Iterable<T> {
             Function<? super T, ? extends K> keySelector) {
         Objects.requireNonNull(keySelector, "keySelector");
         Comparator<T> comparator = Comparator.<T, K>comparing(keySelector).reversed();
-        return () -> new SortedIterable<>(this, comparator).iterator();
+        return new OrderedQuery<>(this, comparator);
     }
 
     /**
@@ -271,7 +271,35 @@ public interface Query<T> extends Iterable<T> {
      */
     default Query<T> orderByDescending(Comparator<? super T> comparator) {
         Objects.requireNonNull(comparator, "comparator");
-        return () -> new SortedIterable<>(this, comparator.reversed()).iterator();
+        return new OrderedQuery<>(this, comparator.reversed());
+    }
+
+    /**
+     * Adds an ascending key to the ordering established by an {@code orderBy} method.
+     *
+     * @param keySelector extracts the secondary sort key from each element
+     * @param <K>         the comparable key type
+     * @return a query ordered by the existing keys, then by {@code keySelector}
+     * @throws IllegalStateException if this query was not returned by an {@code orderBy} method
+     * @throws NullPointerException  if {@code keySelector} is {@code null}
+     */
+    default <K extends Comparable<? super K>> Query<T> thenBy(
+            Function<? super T, ? extends K> keySelector) {
+        Objects.requireNonNull(keySelector, "keySelector");
+        return thenBy(Comparator.comparing(keySelector));
+    }
+
+    /**
+     * Adds an ascending comparator to the ordering established by an {@code orderBy} method.
+     *
+     * @param comparator compares elements by the secondary sort key
+     * @return a query ordered by the existing keys, then by {@code comparator}
+     * @throws IllegalStateException if this query was not returned by an {@code orderBy} method
+     * @throws NullPointerException  if {@code comparator} is {@code null}
+     */
+    default Query<T> thenBy(Comparator<? super T> comparator) {
+        Objects.requireNonNull(comparator, "comparator");
+        return OrderedQuery.thenBy(this, comparator);
     }
 
 
@@ -821,3 +849,37 @@ public interface Query<T> extends Iterable<T> {
         }
         return defaultValue;
     }
+}
+
+final class OrderedQuery<T> implements Query<T> {
+    private final Iterable<T> source;
+    private final Comparator<? super T> comparator;
+
+    OrderedQuery(Iterable<T> source, Comparator<? super T> comparator) {
+        this.source = Objects.requireNonNull(source, "source");
+        this.comparator = Objects.requireNonNull(comparator, "comparator");
+    }
+
+    static <T> Query<T> thenBy(Query<T> query, Comparator<? super T> nextComparator) {
+        if (!(query instanceof OrderedQuery<?>)) {
+            throw new IllegalStateException("thenBy requires a query ordered by orderBy");
+        }
+
+        @SuppressWarnings("unchecked")
+        OrderedQuery<T> orderedQuery = (OrderedQuery<T>) query;
+        return orderedQuery.append(nextComparator);
+    }
+
+    private OrderedQuery<T> append(Comparator<? super T> nextComparator) {
+        Comparator<T> combined = (first, second) -> {
+            int result = comparator.compare(first, second);
+            return result != 0 ? result : nextComparator.compare(first, second);
+        };
+        return new OrderedQuery<>(source, combined);
+    }
+
+    @Override
+    public Iterator<T> iterator() {
+        return new SortedIterable<>(source, comparator).iterator();
+    }
+}
