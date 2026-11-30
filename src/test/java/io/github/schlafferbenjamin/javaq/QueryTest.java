@@ -2,6 +2,7 @@ package io.github.schlafferbenjamin.javaq;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -71,5 +72,37 @@ class QueryCoreOperatorsTest {
         System.out.println(amount);
 
         assertEquals(amount, 1);
+    }
+
+    @Test
+    void testThenByAddsSecondarySortKeys() {
+        record Row(String group, int age, String name) {}
+
+        List<Row> rows = List.of(
+                new Row("B", 1, "B1"),
+                new Row("A", 2, "A2"),
+                new Row("A", 1, "A1a"),
+                new Row("A", 1, "A1z"),
+                new Row("B", 0, "B0")
+        );
+
+        List<Row> result = JQ.from(rows)
+                .orderBy(Row::group)
+                .thenBy(Row::age)
+                .thenBy(Comparator.comparing(Row::name).reversed())
+                .toList();
+
+        assertEquals(List.of(
+                new Row("A", 1, "A1z"),
+                new Row("A", 1, "A1a"),
+                new Row("A", 2, "A2"),
+                new Row("B", 0, "B0"),
+                new Row("B", 1, "B1")
+        ), result);
+    }
+
+    @Test
+    void testThenByRequiresPriorOrdering() {
+        assertThrows(IllegalStateException.class, () -> JQ.of(2, 1).thenBy(x -> x));
     }
 }
