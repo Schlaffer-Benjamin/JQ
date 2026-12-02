@@ -150,4 +150,52 @@ public class SqlQuery {
         List<T> results = toList(type);
         return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
     }
+
+    /**
+     * Maps a single row of the result set to an object of the specified type.
+     * @param <T> the type of the object to map the row to
+     * @param rs the result set containing the row to map
+     * @param type the class of the object to map the row to
+     * @return an object of the specified type mapped from the current row of the result set
+     * @throws SQLException if an error occurs during mapping
+     */
+    private <T> T mapRow(ResultSet rs, Class<T> type) throws SQLException {
+        try {
+            ResultSetMetaData meta = rs.getMetaData();
+            Map<String, Object> row = new HashMap<>();
+            for (int i = 1; i <= meta.getColumnCount(); i++) {
+                String colName = meta.getColumnLabel(i).replace("_", "").toLowerCase();
+                row.put(colName, rs.getObject(i));
+            }
+
+            if (type.isRecord()) {
+                RecordComponent[] components = type.getRecordComponents();
+                Class<?>[] paramTypes = new Class<?>[components.length];
+                Object[] args = new Object[components.length];
+
+                for (int i = 0; i < components.length; i++) {
+                    paramTypes[i] = components[i].getType();
+                    String key = components[i].getName().toLowerCase();
+                    args[i] = convertValue(row.get(key), paramTypes[i]);
+                }
+                Constructor<T> ctor = type.getDeclaredConstructor(paramTypes);
+                ctor.setAccessible(true);
+                return ctor.newInstance(args);
+            }
+
+            Constructor<T> ctor = type.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            T instance = ctor.newInstance();
+            for (Field field : type.getDeclaredFields()) {
+                String key = field.getName().toLowerCase();
+                if (row.containsKey(key)) {
+                    field.setAccessible(true);
+                    field.set(instance, convertValue(row.get(key), field.getType()));
+                }
+            }
+            return instance;
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("Failed to map ResultSet row to " + type.getName(), e);
+        }
+    }
 }
