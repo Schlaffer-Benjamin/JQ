@@ -110,4 +110,44 @@ public class SqlQuery {
             throw new RuntimeException("Failed to execute SQL query: " + compiledSql, e);
         }  
     }
+
+    /**
+     * Maps a single row of the result set to an object of the specified type.
+     * @param <T> the type of the object to map the row to
+     * @param type the class of the object to map the row to
+     * @return an object of the specified type mapped from the current row of the result set
+     * @throws RuntimeException if an error occurs during mapping
+     */
+    public <T> List<T> toList(Class<T> type) {
+        try (Connection connection = SQL.openConnection()) {
+            return toList(connection, type);
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to open database connection", e);
+        }
+    }
+
+    /**
+     * Returns the first row of the result set mapped to an object of the specified type.
+     * @param <T> the type of the object to map the row to
+     * @param connection the database connection to use for executing the query
+     * @param type the class of the object to map the row to
+     * @return an Optional containing the first object of the specified type mapped from the result set, or empty if no rows are found
+     * @throws NullPointerException if the provided connection or type is null
+     */
+    public <T> Optional<T> first(Connection connection, Class<T> type) {
+        List<T> results = toList(connection, type);
+        return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+    }
+
+    /**
+     * Returns the first row of the result set mapped to an object of the specified type.
+     * @param <T> the type of the object to map the row to
+     * @param type the class of the object to map the row to
+     * @return an Optional containing the first object of the specified type mapped from the result set, or empty if no rows are found
+     * @throws NullPointerException if the provided type is null
+     */
+    public <T> Optional<T> first(Class<T> type) {
+        List<T> results = toList(type);
+        return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+    }
 }
