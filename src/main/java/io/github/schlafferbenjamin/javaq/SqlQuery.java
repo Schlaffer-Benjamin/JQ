@@ -50,5 +50,20 @@ public class SqlQuery {
 
     // *  =================== SQL Query Building Methods ===================
 
-    public SqlQuery select(String... columns)
+    /**
+     * Specifies the columns to select in the SQL query.
+     * @param columns - The columns to select. If none are provided, throws a IllegalArgumentException.
+     * @throws IllegalArgumentException if no columns are provided.
+     * @return - The current SqlQuery instance for method chaining.
+     */
+    public SqlQuery select(String... columns) {
+        if (columns == null || columns.length == 0) {
+            throw new IllegalArgumentException("At least one columns should be provided");
+        }
+
+        for (String column : columns) {
+            selectColumns.add(sanitizeIdentifier(column));    
+        }
+        return this;
+    }
 }
