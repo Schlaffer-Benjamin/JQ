@@ -109,4 +109,14 @@ public class SqlQuery {
         }
         return this;
     }
+
+    /**
+     * Adds a WHERE clause with the default operator "=" to the SQL query.
+     * @param column - The column name for the WHERE clause.
+     * @param value - The value to compare against in the WHERE clause.
+     * @return - The current SqlQuery instance for method chaining. 
+     */
+    public SqlQuery where(String column, Object value) {
+        return where(column, "=", value);
+    }
 }
