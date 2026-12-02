@@ -19,7 +19,7 @@ public class SqlBuilder extends SqlQuery {
     SqlBuilder(String table) {
         super(null, new ArrayList<>());
         if (table == null || table.isBlank()) {
-            throw new IllegalArgumentException("Table name cannot be n  ull or empty");
+            throw new IllegalArgumentException("Table name cannot be null or empty");
         }
 
         this.table = sanitizeIdentifier(table);
