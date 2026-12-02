@@ -169,4 +169,31 @@ public class SqlQuery {
         this.offset = offset;
         return this;
     }
+
+    /**
+     * Generates the SQL query string based on the specified clauses and parameters.
+     * @return - The generated SQL query string.
+     */
+    public String toSql() {
+        StringBuilder sql = new StringBuilder("SELECT ");
+        sql.append(selectColumns.isEmpty() ? "*" : String.join(", ", selectColumns));
+        sql.append(" FROM ").append(table);
+
+        if (!whereClauses.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", whereClauses));
+        }
+        if (!orderByClauses.isEmpty()) {
+            sql.append(" ORDER BY ").append(String.join(", ", orderByClauses));
+        }
+        if (limit != null) {
+            sql.append(" LIMIT ").append(limit);
+        }
+        if (offset != null) {
+            sql.append(" OFFSET ").append(offset);
+        }
+
+        return sql.toString();
+    }
+
+
 }
