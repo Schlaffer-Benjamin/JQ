@@ -66,4 +66,47 @@ public class SqlQuery {
         }
         return this;
     }
+
+
+    /**
+     * Adds a WHERE clause to the SQL query.
+     * @param column - The column name for the WHERE clause.
+     * @param operator - The SQL operator for the WHERE clause
+     * @param value - The value to compare against in the WHERE clause.
+     * @throws IllegalArgumentException if the operator is not supported or if the value is invalid
+     * @return - The current SqlQuery instance for method chaining.
+     */
+    public SqlQuery where(String column, String operator, Object value) {
+        String cleanCol = sanitizeIdentifier(column);
+
+        if (operator == null || operator.isBlank()) {
+            throw new IllegalArgumentException("Operator cannot be null or empty");
+        }
+
+        String cleanOperator = operator.trim().toUpperCase();
+        if (!ALLOWED_OPERATORS.contains(cleanOperator)) {
+            throw new IllegalArgumentException("Unsupported SQL operator: " + operator);
+        }
+
+        if (cleanOperator.equals("IN")) {
+            if (!(value instanceof Iterable<?> items)) {
+                throw new IllegalArgumentException("IN operator requires an Iterable value");
+            }
+
+            List<String> placeholders = new ArrayList<>();
+            for (Object item : items) {
+                placeholders.add("?");
+                parameters.add(item);
+            }
+
+            if (placeholders.isEmpty()) {
+                throw new IllegalArgumentException("IN operator collection cannot be empty");
+            }
+            whereClauses.add(cleanCol + " IN (" + String.join(", ", placeholders) + ")");
+        } else { 
+            whereClauses.add(cleanCol + " " + cleanOperator + " ?");
+            parameters.add(value);
+        }
+        return this;
+    }
 }
