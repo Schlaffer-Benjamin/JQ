@@ -12,6 +12,7 @@ public class SqlQuery {
 
 
     private final String table;
+    private final String rawSql;
     private final List<String> selectColumns = new ArrayList<>();
     private final List<String> whereClauses = new ArrayList<>();
     private final List<Object> parameters = new ArrayList<>();
@@ -22,12 +23,29 @@ public class SqlQuery {
 
     SqlQuery(String table) {
         if (table == null || table.isBlank()) {
-            throw new IllegalArgumentException("Table name cannot be null or empty");
+            throw new IllegalArgumentException("Table name cannot be n  ull or empty");
         };
 
         this.table = sanitizeIdentifier(table);
+        this.rawSql = null;
     }
 
+    static SqlQuery fromRaw(String rawSql, Object... params) {
+        if (rawSql == null || rawSql.isBlank()) {
+            throw new IllegalArgumentException("Raw SQL cannot be null or empty");
+        }
+        
+        return new SqlQuery(rawSql.trim(), params);
+    }
+
+    private SqlQuery(String rawSql, Object... params) {
+        this.table = null;
+        this.rawSql = rawSql;
+
+        if (params != null) {
+            Collections.addAll(this.parameters, params);
+        }
+    }
 
     /**
      * Sanitizes an SQL identifier to prevent SQL injection.
@@ -175,6 +193,10 @@ public class SqlQuery {
      * @return - The generated SQL query string.
      */
     public String toSql() {
+        if (rawSql != null) {
+            return rawSql;
+        }
+
         StringBuilder sql = new StringBuilder("SELECT ");
         sql.append(selectColumns.isEmpty() ? "*" : String.join(", ", selectColumns));
         sql.append(" FROM ").append(table);
@@ -201,5 +223,11 @@ public class SqlQuery {
      */
     public List<Object> getParameters() {
         return Collections.unmodifiableList(parameters);
+    }
+
+    private void ensureNotRaw() {
+        if (rawSql != null) {
+            throw new IllegalStateException("Cannot modify a raw SQL query");
+        }
     }
 }
