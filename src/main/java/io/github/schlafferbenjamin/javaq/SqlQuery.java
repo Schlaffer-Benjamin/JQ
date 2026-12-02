@@ -119,4 +119,26 @@ public class SqlQuery {
     public SqlQuery where(String column, Object value) {
         return where(column, "=", value);
     }
+
+
+    /**
+     * Adds an ORDER BY clause to the SQL query.
+     * @param column - The column name to order by.
+     * @param ascending - Whether to order in ascending (true) or descending (false) order.
+     * @return - The current SqlQuery instance for method chaining.
+     */
+    public SqlQuery orderBy(String column, boolean ascending) {
+        String cleanCol = sanitizeIdentifier(column);
+        orderByClauses.add(cleanCol + (ascending ? " ASC" : " DESC"));
+        return this;
+    }
+
+    /**
+     * Adds an ORDER BY clause to the SQL query with ascending order by default.
+     * @param column - The column name to order by.
+     * @return - The current SqlQuery instance for method chaining.
+     */
+    public SqlQuery orderBy(String column) {
+        return orderBy(column, true);
+    }
 }
