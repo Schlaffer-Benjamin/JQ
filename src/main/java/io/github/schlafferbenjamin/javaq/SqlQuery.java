@@ -195,5 +195,11 @@ public class SqlQuery {
         return sql.toString();
     }
 
-
+    /**
+     * Returns an unmodifiable list of parameters to be used in the SQL query.
+     * @return - An unmodifiable list of parameters for the SQL query.
+     */
+    public List<Object> getParameters() {
+        return Collections.unmodifiableList(parameters);
+    }
 }
