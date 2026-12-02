@@ -7,6 +7,16 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.RecordComponent;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
 public class SqlQuery {
     protected final String sql;
     protected final List<Object> parameters;
@@ -66,5 +76,38 @@ public class SqlQuery {
         } catch (SQLException e) {
             throw new RuntimeException("Failed to open database connection", e);
         }
+    }
+
+    /**
+     * Executes the SQL query using the provided connection and maps the result set to a list of objects of the specified type.
+     * The target type can be a record or a class with a no-argument constructor and
+     * @param <T> the type of the objects to map the result set to
+     * @param connection the database connection to use for executing the query
+     * @param type the class of the objects to map the result set to
+     * @return a list of objects of the specified type mapped from the result set
+     * @throws NullPointerException if the provided connection or type is null
+     */
+    public <T> List<T> toList(Connection connection, Class<T> type) {
+        Objects.requireNonNull(connection, "Connection cannot be null");
+        Objects.requireNonNull(type, "Target type cannot be null");
+
+        String compiledSql = toSql();
+        List<Object> params = getParameters();
+
+        try (PreparedStatement stmt = connection.prepareStatement(compiledSql)) {
+            for (int i = 0; i < params.size(); i++) {
+                stmt.setObject(i + 1, params.get(i));
+            }
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                List<T> results = new ArrayList<>();
+                while (rs.next()) {
+                    results.add(mapRow(rs, type));
+                }
+                return results;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to execute SQL query: " + compiledSql, e);
+        }  
     }
 }
