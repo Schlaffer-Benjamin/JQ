@@ -198,4 +198,25 @@ public class SqlQuery {
             throw new RuntimeException("Failed to map ResultSet row to " + type.getName(), e);
         }
     }
+
+    /**
+     * Converts the given value to the specified target type, if possible.
+     * @param val the value to convert
+     * @param targetType the target type to convert the value to
+     * @return the converted value, or the original value if conversion is not possible
+     */
+    private Object convertValue(Object val, Class<?> targetType) {
+        if (val == null) return null;
+        if (targetType.isInstance(val)) return val;
+        if (val instanceof Number num) {
+            if (targetType == int.class || targetType == Integer.class) return num.intValue();
+            if (targetType == long.class || targetType == Long.class) return num.longValue();
+            if (targetType == double.class || targetType == Double.class) return num.doubleValue();
+            if (targetType == float.class || targetType == Float.class) return num.floatValue();
+        }
+        if (targetType == boolean.class || targetType == Boolean.class) {
+            if (val instanceof Number num) return num.intValue() != 0;
+        }
+        return val;
+    }
 }
