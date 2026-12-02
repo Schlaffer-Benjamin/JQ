@@ -6,6 +6,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Arrays;
+import java.util.Collections;
 
 public final class SQL {
 
@@ -75,6 +77,10 @@ public final class SQL {
         if (rawQuery == null || rawQuery.isBlank()) {
             throw new IllegalArgumentException("Raw SQL cannot be null or empty");
         }
-        return new SqlQuery(rawQuery.trim(), List.of(params));
+        List<Object> paramList = (params == null)
+            ? Collections.singletonList(null)
+            : Arrays.asList(params);
+
+        return new SqlQuery(rawQuery.trim(), paramList);
     }
 }
