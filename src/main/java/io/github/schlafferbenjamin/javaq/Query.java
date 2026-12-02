@@ -1,11 +1,11 @@
 package io.github.schlafferbenjamin.javaq;
 
-import io.github.schlafferbenjamin.javaq.internal.AbstractIterator;
-import io.github.schlafferbenjamin.javaq.internal.SortedIterable;
-
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
+
+import io.github.schlafferbenjamin.javaq.internal.Jq.AbstractIterator;
+import io.github.schlafferbenjamin.javaq.internal.Jq.SortedIterable;
 
 /**
  * A lazy, re-iterable sequence of elements supporting LINQ-style query composition.

@@ -1,4 +1,4 @@
-package io.github.schlafferbenjamin.javaq.internal;
+package io.github.schlafferbenjamin.javaq.internal.Jq;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
@@ -49,4 +49,3 @@ public abstract class AbstractIterator<T> implements Iterator<T> {
         return result;
     }
 }
-

@@ -1,4 +1,4 @@
-package io.github.schlafferbenjamin.javaq.internal;
+package io.github.schlafferbenjamin.javaq.internal.Jq;
 
 import java.util.ArrayList;
 import java.util.Comparator;

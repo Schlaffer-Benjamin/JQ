@@ -99,6 +99,8 @@ class QueryCoreOperatorsTest {
                 new Row("B", 0, "B0"),
                 new Row("B", 1, "B1")
         ), result);
+
+        System.out.println(result);
     }
 
     @Test

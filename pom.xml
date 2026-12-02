@@ -5,7 +5,7 @@
 
   <groupId>io.github.schlaffer-benjamin</groupId>
   <artifactId>javaq</artifactId>
-  <version>1.0</version>
+  <version>1.2</version>
   <packaging>jar</packaging>
 
   <name>JavaQ</name>
@@ -85,7 +85,7 @@
         <version>3.2.7</version>
         <configuration>
           <executable>C:/Program Files/GnuPG/bin/gpg.exe</executable>
-          <keyname>ED0CCC4D23762AA1</keyname>
+          <keyname>BA4D9D3EDE66D3D20A7CEC76CA322C45B1997C07</keyname>
         </configuration>
         <executions>
           <execution>
