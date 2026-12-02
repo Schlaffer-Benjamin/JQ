@@ -160,6 +160,14 @@ public class SqlQuery {
      * @throws SQLException if an error occurs during mapping
      */
     private <T> T mapRow(ResultSet rs, Class<T> type) throws SQLException {
+        if (isScalarType(type)) {
+            Object value = rs.getObject(1);
+            @SuppressWarnings("unchecked")
+            T castedValue = (T) convertValue(value, type);
+            return castedValue;
+        }
+
+
         try {
             ResultSetMetaData meta = rs.getMetaData();
             Map<String, Object> row = new HashMap<>();
@@ -219,4 +227,16 @@ public class SqlQuery {
         }
         return val;
     }
+
+
+    private boolean isScalarType(Class<?> type) {
+    return type == String.class
+        || type.isPrimitive()
+        || Number.class.isAssignableFrom(type)
+        || type == Boolean.class
+        || type == Character.class
+        || java.time.temporal.Temporal.class.isAssignableFrom(type)
+        || java.util.Date.class.isAssignableFrom(type)
+        || type == java.util.UUID.class;
+}
 }
