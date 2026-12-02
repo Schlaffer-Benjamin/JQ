@@ -1,6 +1,7 @@
 package io.github.schlafferbenjamin.javaq;
 
 import javax.sql.DataSource;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
