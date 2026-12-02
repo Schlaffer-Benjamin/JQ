@@ -141,4 +141,12 @@ public class SqlQuery {
     public SqlQuery orderBy(String column) {
         return orderBy(column, true);
     }
+
+    public SqlQuery limit(int limit) {
+        if (limit < 0) { 
+            throw new IllegalArgumentException("Limit cannot be negative");
+        }
+        this.limit = limit;
+        return this;
+    }
 }
