@@ -142,11 +142,31 @@ public class SqlQuery {
         return orderBy(column, true);
     }
 
+    /**
+     * Sets a LIMIT on the number of results returned by the SQL query.
+     * @param limit - The maximum number of results to return. Must be non-negative.
+     * @throws IllegalArgumentException if the limit is negative.
+     * @return - The current SqlQuery instance for method chaining.
+     */
     public SqlQuery limit(int limit) {
         if (limit < 0) { 
             throw new IllegalArgumentException("Limit cannot be negative");
         }
         this.limit = limit;
+        return this;
+    }
+
+    /**
+     * Sets an offset for the SQL query results.
+     * @param offset - The number of results to skip. Must be non-negative.
+     * @throws IllegalArgumentException if the offset is negative.
+     * @return - The current SqlQuery instance for method chaining.
+     */
+    public SqlQuery offset(int offset) {
+        if (offset < 0) {
+            throw new IllegalArgumentException("Offset cannot be negative");
+        }
+        this.offset = offset;
         return this;
     }
 }
