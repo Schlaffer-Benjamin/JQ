@@ -10,10 +10,22 @@ import java.util.Objects;
 import java.util.Arrays;
 import java.util.Collections;
 
+/**
+ * Main static entry point for configuring database connections and building SQL queries.
+ */
 public final class SQL {
 
+    /**
+     * Functional interface for supplying JDBC database connections.
+     */
     @FunctionalInterface
     public interface ConnectionProvider {
+        /**
+         * Opens and returns a database connection.
+         *
+         * @return an active JDBC Connection
+         * @throws SQLException if a database access error occurs
+         */
         Connection get() throws SQLException;
     }
 
@@ -22,18 +34,35 @@ public final class SQL {
 
     private SQL() {}
 
+    /**
+     * Configures the default database connection using a JDBC URL, username, and password.
+     *
+     * @param url      the JDBC connection URL
+     * @param user     the database username
+     * @param password the database password
+     */
     public static synchronized void connect(String url, String user, String password) {
         Objects.requireNonNull(url, "Database URL cannot be null");
         disconnect();
         connectionProvider = () -> DriverManager.getConnection(url, user, password);
     }
 
+    /**
+     * Configures the default database connection using a JDBC URL.
+     *
+     * @param url the JDBC connection URL
+     */
     public static synchronized void connect(String url) {
         Objects.requireNonNull(url, "Database URL cannot be null");
         disconnect();
         connectionProvider = () -> DriverManager.getConnection(url);
     }
 
+    /**
+     * Configures the default database connection using a {@link DataSource}.
+     *
+     * @param dataSource the DataSource to pull connections from
+     */
     public static synchronized void connect(DataSource dataSource) {
         Objects.requireNonNull(dataSource, "DataSource cannot be null");
         disconnect();
@@ -43,6 +72,9 @@ public final class SQL {
         }
     }
 
+    /**
+     * Clears the active connection configuration and closes the underlying DataSource if applicable.
+     */
     public static synchronized void disconnect() {
         connectionProvider = null;
         if (closeableSource != null) {
@@ -56,6 +88,11 @@ public final class SQL {
         }
     }
 
+    /**
+     * Checks whether a database connection provider is currently configured.
+     *
+     * @return true if a connection provider is set, false otherwise
+     */
     public static boolean isConnected() {
         return connectionProvider != null;
     }
@@ -122,6 +159,13 @@ public final class SQL {
         return SqlBuilder.delete(table);
     }
 
+    /**
+     * Creates a parameterized query from a raw SQL string and optional placeholder parameters.
+     *
+     * @param rawQuery the raw SQL string with {@code ?} placeholders
+     * @param params   the values to bind to the placeholders in order
+     * @return a new SqlQuery ready for execution
+     */
     public static SqlQuery raw(String rawQuery, Object... params) {
         if (rawQuery == null || rawQuery.isBlank()) {
             throw new IllegalArgumentException("Raw SQL cannot be null or empty");
