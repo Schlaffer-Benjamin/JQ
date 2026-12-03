@@ -223,6 +223,19 @@ public class SqlBuilder extends SqlQuery {
      */
     @Override
     public String toSql() {
+        return switch(mode) {
+            case SELECT -> buildSelect();
+            case INSERT -> buildInsert();
+            case UPDATE -> buildUpdate();
+            case DELETE -> buildDelete();
+        };
+    }
+
+    /**
+     * Builds the SELECT SQL querry with sanitized operations
+     * @return - Sql querry
+     */
+    private String buildSelect() {
         StringBuilder sql = new StringBuilder("SELECT ");
         sql.append(selectColumns.isEmpty() ? "*" : String.join(", ", selectColumns));
         sql.append(" FROM ").append(table);
@@ -241,5 +254,17 @@ public class SqlBuilder extends SqlQuery {
         }
 
         return sql.toString();
+    }
+
+    private String buildInsert() {
+
+    }
+
+    private String buildUpdate() {
+        
+    }
+
+    private String buildDelete() {
+        
     }
 }
