@@ -90,4 +90,6 @@ SQL values are parameterized rather than interpolated into query text. Use `wher
 
 ## License
 
-JavaQ is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+JavaQ is licensed under the
+[GNU Affero General Public License, Version 3](https://www.gnu.org/licenses/agpl-3.0.html)
+(AGPL-3.0).
