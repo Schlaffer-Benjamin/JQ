@@ -10,8 +10,8 @@ public class SqlBuilder extends SqlQuery {
     );
 
     private final String table;
-    private final List<String> selectColumns = new ArrayList<>();
-    private final List<String> whereClauses = new ArrayList<>();
+    private final List<String> selectColumns  = new ArrayList<>();
+    private final List<String> whereClauses   = new ArrayList<>();
     private final List<String> orderByClauses = new ArrayList<>();
     private Integer limit;
     private Integer offset;
@@ -24,6 +24,7 @@ public class SqlBuilder extends SqlQuery {
 
         this.table = sanitizeIdentifier(table);
     }
+
 
     /**
      * Sanitizes an SQL identifier to prevent SQL injection.

@@ -15,7 +15,7 @@ import java.sql.ResultSetMetaData;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Optional;  
 
 public class SqlQuery {
     protected final String sql;
@@ -77,6 +77,38 @@ public class SqlQuery {
             throw new RuntimeException("Failed to open database connection", e);
         }
     }
+
+    /**
+     * Executes the SQL query using the provided connection and applies the specified action to each row of the result set.
+     * @param <T> the type of the objects to map the result set to
+     * @param connection the database connection to use for executing the query
+     * @param type the class of the objects to map the result set to
+     * @param action the action to apply to each row of the result set
+     */
+    public <T> void forEach(Connection connection, Class<T> type, java.util.function.Consumer<T> action) {
+        Objects.requireNonNull(connection, "Connection cannot be null");
+        Objects.requireNonNull(type, "Target type cannot be null");
+        Objects.requireNonNull(action, "Action cannot be null");
+
+        String compiledSql = toSql();
+        List<Object> params = getParameters();
+        
+        try (PreparedStatement statement = connection.prepareStatement(compiledSql)) {
+            for (int i = 0; i < params.size(); i++) {
+                statement.setObject(i + 1 , params.get(i));
+            }
+
+            try (ResultSet resultSet = statement.executeQuery()){
+                while (resultSet.next()) {
+                    action.accept(mapRow(resultSet, type));
+                }
+            }
+        } catch (SQLException exception) {
+            throw new RuntimeException("Failed to execute SQL Querry: " + compiledSql, exception);
+        }
+    }
+
+
 
     /**
      * Executes the SQL query using the provided connection and maps the result set to a list of objects of the specified type.

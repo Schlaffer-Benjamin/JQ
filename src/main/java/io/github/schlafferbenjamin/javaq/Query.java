@@ -865,7 +865,6 @@ final class OrderedQuery<T> implements Query<T> {
             throw new IllegalStateException("thenBy requires a query ordered by orderBy");
         }
 
-        @SuppressWarnings("unchecked")
         OrderedQuery<T> orderedQuery = (OrderedQuery<T>) query;
         return orderedQuery.append(nextComparator);
     }
