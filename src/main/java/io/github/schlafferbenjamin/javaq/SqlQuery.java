@@ -84,9 +84,9 @@ public class SqlQuery {
      * @param type the class of the objects to map the result set to
      * @param action the action to apply to each row of the result set
      */
-    public <T> void forEach(Class<T> type, java.util.function.Consumer<T> actiopn) {
+    public <T> void forEach(Class<T> type, java.util.function.Consumer<T> action) {
         try (Connection connection = SQL.openConnection()) {
-            forEach(connection, type, actiopn);
+            forEach(connection, type, action);
         } catch (SQLException e) {
             throw new RuntimeException("Failed to open database connection", e);
         }

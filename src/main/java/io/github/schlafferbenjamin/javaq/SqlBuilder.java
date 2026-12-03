@@ -3,6 +3,7 @@ package io.github.schlafferbenjamin.javaq;
 import io.github.schlafferbenjamin.javaq.exception.SQLDeleteException;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -19,7 +20,7 @@ public class SqlBuilder extends SqlQuery {
     private final List<String> writeColumns   = new ArrayList<>();
     private final List<Object> writeValues    = new ArrayList<>(); 
     private final List<String> whereClauses   = new ArrayList<>();
-    private final List<String> whereValues    = new ArrayList<>();
+    private final List<Object> whereValues    = new ArrayList<>();
     private final List<String> orderByClauses = new ArrayList<>();
     private Integer limit;
     private Integer offset;
@@ -146,7 +147,7 @@ public class SqlBuilder extends SqlQuery {
             List<String> placeholders = new ArrayList<>();
             for (Object item : items) {
                 placeholders.add("?");
-                parameters.add(item);
+                whereValues.add(item);
             }
 
             if (placeholders.isEmpty()) {
@@ -155,7 +156,7 @@ public class SqlBuilder extends SqlQuery {
             whereClauses.add(cleanCol + " IN (" + String.join(", ", placeholders) + ")");
         } else {
             whereClauses.add(cleanCol + " " + cleanOperator + " ?");
-            parameters.add(value);
+            whereValues.add(value);
         }
         return this;
     }
@@ -218,6 +219,15 @@ public class SqlBuilder extends SqlQuery {
         this.offset = offset;
         return this;
     }
+
+
+    @Override 
+    public List<Object> getParameters() {
+        List<Object> allParams = new ArrayList<>(writeValues);
+        allParams.addAll(whereValues);
+        return Collections.unmodifiableList(allParams);
+    }
+
 
     /**
      * Generates the SQL query string based on the specified clauses and parameters.
@@ -295,7 +305,7 @@ public class SqlBuilder extends SqlQuery {
     /**
      * Builds the DELETE SQL querry with sanitized identifiers.
      * @return - the compiled DELETE SQL query String
-     * @throws IllegalStateException If the writeColumns is an empty list and there is nothing to modify
+     * @throws SQLDeleteException If the whereClauses is an empty list and there is nothing to modify
      */
     private String buildDelete() {
         if (whereClauses.isEmpty()) throw new SQLDeleteException("Deletion must contain whereClause so it doesn't delete the whole database.");
