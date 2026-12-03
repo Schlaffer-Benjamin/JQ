@@ -259,6 +259,7 @@ public class SqlBuilder extends SqlQuery {
     /**
      * Builds the INSERT SQL querry with sanitized identifiers.
      * @return - the compiled INSERT SQL query String
+     * @throws IllegalStateException If the writeColumns is an empty list and there is nothing to modify
      */
     private String buildInsert() {
         if (writeColumns.isEmpty()) {
@@ -269,8 +270,24 @@ public class SqlBuilder extends SqlQuery {
         return "INSERT INTO " + table + " (" + cols + ") VALUES (" + placeholders + ")";
     }
 
+    /**
+     * Builds the UPDATE SQL querry with sanitized identifiers.
+     * @return - the compiled UPDATE SQL query String
+     * @throws IllegalStateException If the writeColumns is an empty list and there is nothing to modify
+     */
     private String buildUpdate() {
-        
+        if (writeColumns.isEmpty()) {
+            throw new IllegalStateException("UPDATE query needs at least one set(column, value) to work");
+        }
+
+        String setClause = String.join(", ", JQ.from(writeColumns).select(col -> col + " = ?"));
+        StringBuilder sql = new StringBuilder("UPDATE ").append(table).append(" SET ").append(setClause);
+
+        if (!whereClauses.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", whereClauses));
+        }
+
+        return sql.toString();
     }
 
     private String buildDelete() {
