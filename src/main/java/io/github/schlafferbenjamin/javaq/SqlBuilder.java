@@ -8,10 +8,14 @@ public class SqlBuilder extends SqlQuery {
     private static final Set<String> ALLOWED_OPERATORS = Set.of(
         "=", "!=", "<", ">", "<=", ">=", "LIKE", "IN", "NOT LIKE"
     );
-
+    
+    private final Mode mode;
     private final String table;
     private final List<String> selectColumns  = new ArrayList<>();
+    private final List<String> writeColumns   = new ArrayList<>();
+    private final List<String> writeValues    = new ArrayList<>(); 
     private final List<String> whereClauses   = new ArrayList<>();
+    private final List<String> whereValues    = new ArrayList<>();
     private final List<String> orderByClauses = new ArrayList<>();
     private Integer limit;
     private Integer offset;
