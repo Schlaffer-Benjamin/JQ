@@ -15,7 +15,7 @@ public class SqlBuilder extends SqlQuery {
     private final String table;
     private final List<String> selectColumns  = new ArrayList<>();
     private final List<String> writeColumns   = new ArrayList<>();
-    private final List<String> writeValues    = new ArrayList<>(); 
+    private final List<Object> writeValues    = new ArrayList<>(); 
     private final List<String> whereClauses   = new ArrayList<>();
     private final List<String> whereValues    = new ArrayList<>();
     private final List<String> orderByClauses = new ArrayList<>();
@@ -81,6 +81,22 @@ public class SqlBuilder extends SqlQuery {
             throw new IllegalArgumentException("Invalid identifier: " + identifier);
         }
         return trimmed;
+    }
+
+    /**
+     * Sets a column/value pair for INSERT or UPDATE queries.
+     * @param column - The column name to set.
+     * @param value - The value to assign to the column.
+     * @return - The current SqlBuilder instance for method chaining.
+     */
+    public SqlBuilder set(String column, Object value) {
+        if (mode != Mode.INSERT && mode != Mode.UPDATE) {
+            throw new IllegalStateException("set() can only be used with INSERT or UPDATE queries");
+        }
+
+        writeColumns.add(sanitizeIdentifier(column));
+        writeValues.add(value);
+        return this;
     }
 
     /**
