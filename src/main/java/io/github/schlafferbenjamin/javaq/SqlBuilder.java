@@ -232,8 +232,8 @@ public class SqlBuilder extends SqlQuery {
     }
 
     /**
-     * Builds the SELECT SQL querry with sanitized operations
-     * @return - Sql querry
+     * Builds the SELECT SQL querry with sanitized identifiers
+     * @return - the compiled SELECT SQL query String
      */
     private String buildSelect() {
         StringBuilder sql = new StringBuilder("SELECT ");
@@ -256,8 +256,17 @@ public class SqlBuilder extends SqlQuery {
         return sql.toString();
     }
 
+    /**
+     * Builds the INSERT SQL querry with sanitized identifiers.
+     * @return - the compiled INSERT SQL query String
+     */
     private String buildInsert() {
-
+        if (writeColumns.isEmpty()) {
+            throw new IllegalStateException("INSERT querry needs at least one set(column, value) to work");
+        }
+        String cols = String.join(", ", writeColumns);
+        String placeholders = String.join(", ", JQ.from(writeColumns).select(c -> "?"));
+        return "INSERT INTO " + table + " (" + cols + ") VALUES (" + placeholders + ")";
     }
 
     private String buildUpdate() {
