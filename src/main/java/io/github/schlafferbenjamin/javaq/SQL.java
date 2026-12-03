@@ -70,8 +70,56 @@ public final class SQL {
         return provider.get();
     }
 
+    /**
+     * Starts a SELECT query on the given table.
+     * Does the same as SQL.select, matching the JQ.from naming convention.
+     *
+     * @param table the database table
+     * @return a new SqlBuilder in SELECT mode
+     */
     public static SqlBuilder from(String table) {
         return new SqlBuilder(table);
+    }
+
+    /**
+     * Starts a SELECT query on the given table.
+     * Does the same as SQL.from, with a matching naming convention to its sibling functions (insert, update, delete).
+     *
+     * @param table the database table
+     * @return a new SqlBuilder in SELECT mode
+     */
+    public static SqlBuilder select(String table) {
+        return new SqlBuilder(table);
+    }
+
+    /**
+     * Starts an INSERT query on the given table.
+     *
+     * @param table the database table
+     * @return a new SqlBuilder in INSERT mode
+     */
+    public static SqlBuilder insert(String table) {
+        return SqlBuilder.insertInto(table);
+    }
+
+    /**
+     * Starts an UPDATE query on the given table.
+     *
+     * @param table the database table
+     * @return a new SqlBuilder in UPDATE mode
+     */
+    public static SqlBuilder update(String table) {
+        return SqlBuilder.update(table);
+    }
+
+    /**
+     * Starts a DELETE query on the given table.
+     *
+     * @param table the database table
+     * @return a new SqlBuilder in DELETE mode
+     */
+    public static SqlBuilder delete(String table) {
+        return SqlBuilder.delete(table);
     }
 
     public static SqlQuery raw(String rawQuery, Object... params) {
