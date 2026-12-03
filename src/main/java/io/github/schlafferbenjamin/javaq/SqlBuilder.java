@@ -45,6 +45,15 @@ public class SqlBuilder extends SqlQuery {
         return new SqlBuilder(Mode.INSERT, table);
     }
 
+    /**
+     * Creates a new {@link SqlBuilder} configured for an {@code UPDATE} query on the specified table.
+     *
+     * @param table the target database table name
+     * @return a new {@link SqlBuilder} in {@code UPDATE} mode
+     */
+    static SqlBuilder update(String table) {
+        return new SqlBuilder(Mode.UPDATE, table);
+    }
 
     /**
      * Sanitizes an SQL identifier to prevent SQL injection.
