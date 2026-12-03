@@ -1,5 +1,7 @@
 package io.github.schlafferbenjamin.javaq;
 
+import io.github.schlafferbenjamin.javaq.exception.SQLDeleteException;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -290,7 +292,14 @@ public class SqlBuilder extends SqlQuery {
         return sql.toString();
     }
 
+    /**
+     * Builds the DELETE SQL querry with sanitized identifiers.
+     * @return - the compiled DELETE SQL query String
+     * @throws IllegalStateException If the writeColumns is an empty list and there is nothing to modify
+     */
     private String buildDelete() {
-        
+        if (whereClauses.isEmpty()) throw new SQLDeleteException("Deletion must contain whereClause so it doesn't delete the whole database.");
+
+        return "DELETE FROM " + table + " WHERE " + String.join(" AND ", whereClauses);
     }
 }
