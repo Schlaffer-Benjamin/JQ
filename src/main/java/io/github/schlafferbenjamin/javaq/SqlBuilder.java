@@ -21,11 +21,15 @@ public class SqlBuilder extends SqlQuery {
     private Integer offset;
 
     SqlBuilder(String table) {
+        this(Mode.SELECT, table);
+    }
+
+    private SqlBuilder(Mode mode, String table) {
         super(null, new ArrayList<>());
         if (table == null || table.isBlank()) {
             throw new IllegalArgumentException("Table name cannot be null or empty");
         }
-
+        this.mode = mode;
         this.table = sanitizeIdentifier(table);
     }
 
