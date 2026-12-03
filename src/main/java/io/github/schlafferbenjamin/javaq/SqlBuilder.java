@@ -56,6 +56,16 @@ public class SqlBuilder extends SqlQuery {
     }
 
     /**
+     * Creates a new {@link SqlBuilder} configured for an {@code DELETE} query on the specified table.
+     *
+     * @param table the target database table name
+     * @return a new {@link SqlBuilder} in {@code DELETE} mode
+     */
+    static SqlBuilder delete(String table) {
+        return new SqlBuilder(Mode.DELETE ,table);
+    }
+
+    /**
      * Sanitizes an SQL identifier to prevent SQL injection.
      * Only allows alphanumeric characters, underscores, dots, and asterisks.
      * @param identifier - The identifier to sanitize.
