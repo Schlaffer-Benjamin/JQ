@@ -1,127 +1,93 @@
-# javaq (`JQ` + `SQL`)
+# JavaQ
 
+JavaQ (`JQ` + `SQL`) is a lightweight, fluent LINQ-style query library for Java.
 
-A lightweight, fluent LINQ and SQL query library for Java—built by a developer who loved C# LINQ and wanted that same clean, zero-boilerplate experience in Java.
-
+It combines lazy queries over Java `Iterable` values with a small, parameterized JDBC query builder.
 
 ## Features
 
+- **Lazy LINQ-style collections (`JQ`)**: Chain `where`, `select`, `selectMany`, `orderBy`, `thenBy`, `distinct`, `take`, `skip`, `first`, `single`, and more over any `Iterable`.
+- **Fluent JDBC queries (`SQL`)**: Build parameterized `select`, `insert`, `update`, and `delete` queries with identifier sanitization and row mapping.
+- **Zero runtime dependencies**: Uses only the Java standard library and `java.sql`.
 
-    **Lazy LINQ-style Collections (`JQ`):** Chain `where`, `select`, `selectMany`, `orderBy`, `thenBy`, `distinct`, `take`, `skip`, `first`, `single`, and more on any `Iterable`.
-    **Fluent JDBC Query Builder (`SQL`):** Build parameterized `select`, `insert`, `update`, and `delete` queries with automatic identifier sanitization and record/class row mapping.
-    **Zero External Dependencies:** Pure Java (`java.sql`, `java.util`).
+## Requirements
 
-
----
-
+- Java 17 or newer
+- A JDBC driver for your database
 
 ## Quickstart
 
-
-### 1. In-Memory LINQ Queries (`JQ`)
-
+### In-memory LINQ queries
 
 ```java
-
 List<String> activeAdultNames = JQ.from(users)
-
-.where(u -> u.active() && u.age() >= 18)
-
-.orderBy(User::name)
-
-.select(User::name)
-
-.toList();
-
-
+    .where(user -> user.active() && user.age() >= 18)
+    .orderBy(User::name)
+    .select(User::name)
+    .toList();
 ```
 
+### SQL queries
 
-### 2. SQL handling (`SQL`)
-
+Configure the database connection once:
 
 ```java
+SQL.connect(
+    "jdbc:postgresql://localhost:5432/mydb",
+    "user",
+    "password"
+);
+```
 
-SQL.connect("jdbc:postgresql://localhost:5432/mydb", "user", "password");
+Build and execute a `SELECT` query:
 
-
-
-List<User> users = SQL.select("users") // or SQL.from("users")
-
-.select("id", "first_name", "active")
-
-.where("active", true)
-
-.where("age", ">=", 18)
-
-.orderBy("first_name")
-
-.limit(10)
-
-.toList(User.class);
-
-
+```java
+List<User> users = SQL.select("users")
+    .select("id", "first_name", "active")
+    .where("active", true)
+    .where("age", ">=", 18)
+    .orderBy("first_name")
+    .limit(10)
+    .toList(User.class);
 
 SQL.select("users")
-
-.where("active", true)
-
-.forEach(User.class, user -> System.out.println(user.firstName()));
-
-
-
-// INSERT
-
-SQL.insert("users")
-
-.set("first_name", "Alice")
-
-.set("active", true)
-
-.execute();
-
-
-// UPDATE
-
-SQL.update("users")
-
-.set("active", false)
-
-.where("id", 1)
-
-.execute();
-
-
-// DELETE (requires a WHERE clause to prevent accidental full-table wipes)
-
-SQL.delete("users")
-
-.where("id", 1)
-
-.execute();
-
-Optional<User> user = SQL.raw("SELECT * FROM users WHERE email = ?", "alice@example.com")
-
-.first(User.class);
-
-
+    .where("active", true)
+    .forEach(User.class, user ->
+        System.out.println(user.firstName())
+    );
 ```
 
+Insert, update, and delete rows:
 
+```java
+SQL.insert("users")
+    .set("first_name", "Alice")
+    .set("active", true)
+    .execute();
 
----
+SQL.update("users")
+    .set("active", false)
+    .where("id", 1)
+    .execute();
 
+SQL.delete("users")
+    .where("id", 1)
+    .execute();
+```
 
-## License & Commercial Use
+Execute a parameterized raw query:
 
+```java
+Optional<User> user = SQL.raw(
+    "SELECT * FROM users WHERE email = ?",
+    "alice@example.com"
+).first(User.class);
+```
 
-This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** for open-source, educational, and non-commercial use.
+## Safety
 
+SQL values are parameterized rather than interpolated into query text. Use `where` clauses with updates and deletes, as JavaQ rejects delete statements without a filter.
 
-**Commercial Use:** Companies and commercial entities may **not** incorporate, redistribute, or sell this software (or proprietary/closed-source products built with it) without obtaining explicit written permission from the author (**Benjamin Schlaffer**).
+## License
 
-
-As long as your product is not built around harming others, written permission for commercial use will be granted freely with no fees upon request.
-
-
-To request commercial permission, contact: **schlaffer.karoly.benjamin@gmail.com**
+JavaQ is licensed under the [MIT License](https://opensource.org/licenses/MIT).
