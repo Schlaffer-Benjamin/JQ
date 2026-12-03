@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Set;
 
 public class SqlBuilder extends SqlQuery {
+    private enum Mode { SELECT, INSERT, UPDATE, DELETE}
+
     private static final Set<String> ALLOWED_OPERATORS = Set.of(
         "=", "!=", "<", ">", "<=", ">=", "LIKE", "IN", "NOT LIKE"
     );
@@ -31,6 +33,16 @@ public class SqlBuilder extends SqlQuery {
         }
         this.mode = mode;
         this.table = sanitizeIdentifier(table);
+    }
+
+    /**
+     * Creates a new {@link SqlBuilder} configured for an {@code INSERT} query on the specified table.
+     *
+     * @param table the target database table name
+     * @return a new {@link SqlBuilder} in {@code INSERT} mode
+     */
+    static SqlBuilder insertInto(String table) {
+        return new SqlBuilder(Mode.INSERT, table);
     }
 
 
